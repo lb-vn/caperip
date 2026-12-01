@@ -31,7 +31,7 @@ export async function bootstrapSchema(): Promise<void> {
   if (!env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 
   const folder = await migrationsFolder();
-  const client = postgres(env.DATABASE_URL, { max: 1 });
+  const client = postgres(env.DATABASE_URL, { max: 1, connect_timeout: 10 });
   try {
     await migrate(drizzle(client), { migrationsFolder: folder });
   } finally {

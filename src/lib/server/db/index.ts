@@ -8,7 +8,15 @@ let _db: ReturnType<typeof drizzle<typeof schema>> | null = null;
 function getDb() {
   if (_db) return _db;
   if (!env.DATABASE_URL) throw new Error("DATABASE_URL is required");
-  const client = postgres(env.DATABASE_URL, { max: 10 });
+  // bounded timeouts so a dead or stalled connection fails fast instead of
+  // holding requests open until the edge gives up with a 504
+  const client = postgres(env.DATABASE_URL, {
+    max: 10,
+    connect_timeout: 10,
+    idle_timeout: 60,
+    max_lifetime: 60 * 30,
+    connection: { statement_timeout: 10_000 },
+  });
   _db = drizzle(client, { schema });
   return _db;
 }
