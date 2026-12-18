@@ -45,6 +45,10 @@
     try {
       const query = excludeId == null ? "" : `?exclude=${excludeId}`;
       const res = await fetch(`/api/code/next${query}`);
+      if (res.status === 429) {
+        errorMessage = "too many requests, wait a minute and try again";
+        return;
+      }
       if (!res.ok) throw new Error();
       current = (await res.json()).code;
       copied = false;
